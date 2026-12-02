@@ -3,7 +3,7 @@ shadow = "9.6.1"
 paper-yml = "0.9.0"
 minotaur = "2.9.0"
 
-paper-api = "1.21.6-R0.1-SNAPSHOT"
+paper-api = "1.21.8-R0.1-SNAPSHOT"
 voicechat-api = "2.6.20"
 lavaplayer = "2.2.7"
 youtube-source = "e41dd95f8bd134b51e75080fb28cc805fecb431a-SNAPSHOT"

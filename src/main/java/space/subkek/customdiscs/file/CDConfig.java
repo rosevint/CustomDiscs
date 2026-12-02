@@ -114,8 +114,8 @@ public final class CDConfig {
     return this.yaml.getStringList(key);
   }
 
-  private String locale = Language.ENGLISH.getLabel();
-  private boolean shouldCheckUpdates = true;
+  private String locale = Language.SPANISH.getLabel();
+  private boolean shouldCheckUpdates = false;
   private boolean debug = false;
 
   private void globalSettings() {
@@ -132,11 +132,8 @@ public final class CDConfig {
 
   private int maxDownloadSize = 50;
   private int localCustomModelData = 0;
-  private List<String> remoteTabComplete = List.of("https://www.youtube.com/watch?v=", "https://soundcloud.com/");
+  private List<String> remoteTabComplete = List.of("https://www.youtube.com/watch?v=");
   private int remoteCustomModelDataYoutube = 0;
-  private String remoteFilterYoutube = "https?:\\/\\/(?:www\\.youtube\\.com\\/watch\\?v=|youtu\\.be\\/).+";
-  private int remoteCustomModelDataSoundcloud = 0;
-  private String remoteFilterSoundcloud = "https?:\\/\\/soundcloud\\.com\\/[^\\s]+";
   private int distanceCommandMaxDistance = 64;
 
   private void commandSettings() {
@@ -145,14 +142,75 @@ public final class CDConfig {
     this.localCustomModelData = this.getInt("command.create.local.custom-model", this.localCustomModelData);
     this.remoteTabComplete = this.getStringList("command.create.remote.tabcomplete", this.remoteTabComplete);
     this.remoteCustomModelDataYoutube = this.getInt("command.create.remote.youtube.custom-model", this.remoteCustomModelDataYoutube);
-    this.remoteFilterYoutube = this.getString("command.create.remote.youtube.filter", this.remoteFilterYoutube);
-    this.remoteCustomModelDataSoundcloud = this.getInt("command.create.remote.soundcloud.custom-model", this.remoteCustomModelDataSoundcloud);
-    this.remoteFilterSoundcloud = this.getString("command.create.remote.soundcloud.filter", this.remoteFilterSoundcloud);
+    this.removeValue("command.create.remote.youtube.filter");
+    this.removeValue("command.create.remote.soundcloud");
     this.distanceCommandMaxDistance = this.getInt("command.distance.max", this.distanceCommandMaxDistance);
 
-    this.setComment("command.create.remote.tabcomplete", """
-      tabcomplete — Displaying hints when entering remote command
-      filter — Regex filter for applying custom-model-data to remote disk""");
+    this.setComment("command.create.remote.tabcomplete", "Hints shown while typing the remote command (only YouTube links are accepted)");
+  }
+
+  private int studioDefaultLimit = 3;
+  private List<Integer> studioLimits = List.of(5, 7, 10, 15, 20);
+  private boolean studioOnlyFromDialog = true;
+  private java.time.ZoneId studioZone = java.time.ZoneId.of("America/Lima");
+
+  private void studioSettings() {
+    this.studioDefaultLimit = Math.clamp(this.getInt("studio.default-limit", this.studioDefaultLimit), 0, 999);
+    final var limits = new java.util.ArrayList<Integer>();
+    this.ensureDefault("studio.limits", this.studioLimits);
+    for (final var value : this.yaml.getList("studio.limits", List.of())) {
+      if (value instanceof final Integer n && n >= 1 && n <= 999) limits.add(n);
+      else CustomDiscs.warn("studio.limits: {} is not a whole number from 1 to 999", value);
+    }
+    this.studioLimits = List.copyOf(limits);
+    this.studioOnlyFromDialog = this.getBoolean("studio.only-from-dialog", this.studioOnlyFromDialog);
+    final var zone = this.getString("studio.timezone", "America/Lima");
+    try {
+      this.studioZone = java.time.ZoneId.of(zone);
+    } catch (final RuntimeException e) {
+      CustomDiscs.warn("studio.timezone '{}' is not a time zone; using UTC", zone);
+      this.studioZone = java.time.ZoneId.of("UTC");
+    }
+    this.setComment("studio", """
+      /discs: dialog that records songs on discs. Each player may keep default-limit discs recorded,
+      or the highest n of limits whose permission starfay.discs.limit.<n> they have.
+      only-from-dialog: /cd create only works for players with starfay.discs.bypass.
+      timezone: of the dates shown in Mis discos and /discs admin.""");
+  }
+
+  private boolean partyEnabled = true;
+  private String partyWorld = "worlds:party";
+  private String partyJukebox = "";
+  private int partyDistance = 48;
+  private String partyIdleSong = "https://www.youtube.com/watch?v=ii236DxTLSU";
+  private int partyMaxPerPlayer = 1;
+  private int partyMaxQueue = 30;
+  private int partyMaxLengthSeconds = 600;
+  private int partyVoteSkipPercent = 50;
+
+  private void partySettings() {
+    this.partyEnabled = this.getBoolean("party.enabled", this.partyEnabled);
+    this.partyWorld = this.getString("party.world", this.partyWorld);
+    this.partyJukebox = this.getString("party.jukebox", this.partyJukebox);
+    this.partyDistance = Math.clamp(this.getInt("party.distance", this.partyDistance), 1, 256);
+    this.partyIdleSong = this.getString("party.idle-song", this.partyIdleSong);
+    this.partyMaxPerPlayer = Math.clamp(this.getInt("party.max-per-player", this.partyMaxPerPlayer), 1, 50);
+    this.partyMaxQueue = Math.clamp(this.getInt("party.max-queue", this.partyMaxQueue), 1, 500);
+    this.partyMaxLengthSeconds = Math.clamp(this.getInt("party.max-length-seconds", this.partyMaxLengthSeconds), 10, 7200);
+    this.partyVoteSkipPercent = Math.clamp(this.getInt("party.vote-skip-percent", this.partyVoteSkipPercent), 1, 100);
+    this.setComment("party", """
+      Public jukebox of the party world: in that world /discs opens its queue instead of the disc studio.
+      jukebox: world,x,y,z of the jukebox block (set it with /discs party setjukebox while looking at it).
+      distance: blocks it is heard from. idle-song: plays on loop while the queue is empty.
+      max-per-player: songs one player may have waiting. max-length-seconds: longest song accepted.
+      vote-skip-percent: of the players in the world needed to skip a song.""");
+  }
+
+  /** Saves a new party jukebox position ("world,x,y,z", or empty for none). */
+  public void setPartyJukebox(final String value) {
+    this.yaml.set("party.jukebox", value);
+    this.partyJukebox = value;
+    this.save();
   }
 
   private boolean allowHoppers = true;
@@ -337,8 +395,6 @@ public final class CDConfig {
 
   private void migrateTo1_5() {
     CustomDiscs.debug("Config migrating from v1.4 to v1.5");
-    this.removeValue("command.create.remote.youtube.filter");
-    this.removeValue("command.create.remote.soundcloud.filter");
     this.setConfigVersion("1.5");
   }
 

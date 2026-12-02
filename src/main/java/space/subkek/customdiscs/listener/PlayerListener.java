@@ -62,6 +62,7 @@ public final class PlayerListener implements Listener {
     if (event.getItem() == null) return;
     if (block == null) return;
     if (!block.getType().equals(Material.JUKEBOX)) return;
+    if (this.plugin.getPartyJukebox().isJukebox(block)) return;
     if (LegacyUtil.isJukeboxContainsDisc(block)) return;
 
     if (!LegacyUtil.isCustomDisc(event.getItem())) return;
@@ -84,6 +85,7 @@ public final class PlayerListener implements Listener {
     if (event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
     if (block == null) return;
     if (block.getType() != Material.JUKEBOX) return;
+    if (this.plugin.getPartyJukebox().isJukebox(block)) return;
     if (!LegacyUtil.isJukeboxContainsDisc(block)) return;
     final var item = event.getItem() != null ? event.getItem() : new ItemStack(Material.AIR);
     if (player.isSneaking() && item.getType() != Material.AIR) return;

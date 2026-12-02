@@ -27,6 +27,9 @@ import space.subkek.customdiscs.file.CDConfig;
 import space.subkek.customdiscs.file.CDData;
 import space.subkek.customdiscs.language.YamlLanguage;
 import space.subkek.customdiscs.listener.*;
+import space.subkek.customdiscs.starfay.DiscStudio;
+import space.subkek.customdiscs.starfay.DiscsCommand;
+import space.subkek.customdiscs.starfay.PartyJukebox;
 import space.subkek.customdiscs.util.HTTPRequestUtils;
 
 import java.io.File;
@@ -49,6 +52,10 @@ public final class CustomDiscs extends JavaPlugin {
   private final FoliaLib foliaLib = new FoliaLib(this);
   @Getter
   private final VisualizationManager visualizationManager = new VisualizationManager(this);
+  @Getter
+  private final DiscStudio discStudio = new DiscStudio(this);
+  @Getter
+  private final PartyJukebox partyJukebox = new PartyJukebox(this);
   public int discsPlayed = 0;
   private boolean voicechatAddonRegistered = false;
   private boolean libsLoaded = false;
@@ -119,6 +126,8 @@ public final class CustomDiscs extends JavaPlugin {
 
     this.registerEvents();
     this.registerCommands();
+    this.discStudio.enable();
+    this.partyJukebox.enable();
 
     this.foliaLib.getScheduler().runAsync(task -> this.checkUpdates());
 
@@ -131,6 +140,8 @@ public final class CustomDiscs extends JavaPlugin {
   @Override
   public void onDisable() {
     if (!this.libsLoaded) return;
+    this.partyJukebox.disable();
+    this.discStudio.disable();
     LavaPlayerManagerImpl.getInstance().stopPlayingAll();
     this.visualizationManager.shutdown();
 
@@ -191,6 +202,7 @@ public final class CustomDiscs extends JavaPlugin {
   private void registerCommands() {
     this.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
       new CustomDiscsCommand().register(event);
+      DiscsCommand.register(event.registrar());
     });
   }
 

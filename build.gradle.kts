@@ -87,18 +87,26 @@ paper {
         register("$pluginId.create.remote") {
             default = BukkitPluginDescription.Permission.Default.TRUE
             children = listOf(
-                "$pluginId.create.remote.youtube",
-                "$pluginId.create.remote.soundcloud"
+                "$pluginId.create.remote.youtube"
             )
         }
         register("$pluginId.create.remote.youtube") {
             default = BukkitPluginDescription.Permission.Default.TRUE
         }
-        register("$pluginId.create.remote.soundcloud") {
-            default = BukkitPluginDescription.Permission.Default.TRUE
-        }
         register("$pluginId.distance") {
             default = BukkitPluginDescription.Permission.Default.TRUE
+        }
+        register("starfay.discs") {
+            description = "Use /discs: record music discs, or ask for songs at the party jukebox."
+            default = BukkitPluginDescription.Permission.Default.TRUE
+        }
+        register("starfay.discs.bypass") {
+            description = "Record any number of discs, recycle anyone's, and use /cd create directly."
+            default = BukkitPluginDescription.Permission.Default.OP
+        }
+        register("starfay.discs.admin") {
+            description = "/discs admin (every recorded disc) and the party jukebox's staff actions."
+            default = BukkitPluginDescription.Permission.Default.OP
         }
     }
 

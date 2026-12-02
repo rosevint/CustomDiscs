@@ -9,7 +9,7 @@ import org.bukkit.event.entity.EntityExplodeEvent;
 import space.subkek.customdiscs.LavaPlayerManagerImpl;
 
 public final class JukeboxListener implements Listener {
-  @EventHandler(priority = EventPriority.NORMAL)
+  @EventHandler(priority = EventPriority.NORMAL, ignoreCancelled = true)
   public void onJukeboxBreak(final BlockBreakEvent event) {
     final var block = event.getBlock();
     if (block.getType() == Material.JUKEBOX) {

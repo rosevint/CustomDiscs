@@ -40,6 +40,7 @@ public final class ReloadSubCommand extends AbstractCommand {
     this.plugin.getCDConfig().load();
     this.plugin.getLanguage().load();
     this.plugin.getVisualizationManager().reload();
+    this.plugin.getDiscStudio().declareLimits();
     CustomDiscs.sendMessage(context.getSource().getSender(), this.plugin.getLanguage().PComponent("command.reload.messages.successfully"));
 
     return SINGLE_SUCCESS;
