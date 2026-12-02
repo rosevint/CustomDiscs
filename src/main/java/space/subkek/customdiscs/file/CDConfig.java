@@ -186,7 +186,7 @@ public final class CDConfig {
   private int partyMaxPerPlayer = 1;
   private int partyMaxQueue = 30;
   private int partyMaxLengthSeconds = 600;
-  private int partyVoteSkipPercent = 50;
+  private int partyVoteSkipPercent = 40;
 
   private void partySettings() {
     this.partyEnabled = this.getBoolean("party.enabled", this.partyEnabled);

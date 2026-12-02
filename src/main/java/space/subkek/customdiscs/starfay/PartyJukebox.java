@@ -172,12 +172,21 @@ public final class PartyJukebox implements Listener {
 
     final boolean idle;
     final boolean nothing;
+    Entry passed = null;
     synchronized (this) {
       this.votes.retainAll(now);
+      // People leaving lowers the votes needed: the ones already cast may be enough now.
+      if (this.current != null && !this.votes.isEmpty() && this.votes.size() >= this.needed()) {
+        passed = this.current;
+        this.votes.clear();
+      }
       idle = this.current != null && this.current.requester() == null;
       nothing = this.current == null && !this.starting;
     }
-    if (now.isEmpty() && idle) {
+    if (passed != null) {
+      this.announce("party.skipped", passed);
+      this.skip();
+    } else if (now.isEmpty() && idle) {
       this.stopCurrent();
     } else if (!now.isEmpty() && nothing) {
       this.advance();
